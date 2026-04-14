@@ -1,0 +1,597 @@
+/* ════════════════════════════════════════════
+   RESET & ROOT VARIABLES
+════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Core palette */
+  --bg-base:        #080c14;
+  --bg-surface:     #0d1320;
+  --bg-card:        #111827;
+  --bg-card-hover:  #151f2e;
+  --border:         #1e2d45;
+  --border-bright:  #2a3f5f;
+
+  /* Accent colours */
+  --accent-green:   #00e676;
+  --accent-green-d: #00a152;
+  --accent-amber:   #ffab00;
+  --accent-red:     #ff1744;
+  --accent-blue:    #2979ff;
+  --accent-cyan:    #00e5ff;
+
+  /* Text */
+  --text-primary:   #e2eaf6;
+  --text-secondary: #6b84a8;
+  --text-muted:     #3a4e6a;
+
+  /* Traffic light colours */
+  --red-off:    #3d1010;
+  --red-on:     #ff1744;
+  --yellow-off: #2e2400;
+  --yellow-on:  #ffab00;
+  --green-off:  #002210;
+  --green-on:   #00e676;
+
+  /* Road colours */
+  --road-asphalt: #141c28;
+  --road-line:    #2a3a54;
+  --road-center:  #1a2436;
+
+  /* Fonts */
+  --font-display: 'Syne', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+/* ════════════════════════════════════════════
+   BASE
+════════════════════════════════════════════ */
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* ════════════════════════════════════════════
+   TOPBAR
+════════════════════════════════════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 24px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+}
+
+.topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.algo-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  letter-spacing: 0.05em;
+}
+
+.sim-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-green);
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ════════════════════════════════════════════
+   APP LAYOUT
+════════════════════════════════════════════ */
+.app-layout {
+  display: flex;
+  height: calc(100vh - 48px);
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════════
+   INTERSECTION WRAPPER
+════════════════════════════════════════════ */
+.intersection-wrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-base);
+  /* Subtle grid pattern for asphalt feel */
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center center;
+}
+
+/* Direction labels */
+.dir-label {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 10;
+}
+.lbl-north { top: 12px; left: 50%; transform: translateX(-50%); }
+.lbl-south { bottom: 12px; left: 50%; transform: translateX(-50%); }
+.lbl-east  { right: 14px; top: 50%; transform: translateY(-50%); }
+.lbl-west  { left: 14px; top: 50%; transform: translateY(-50%); }
+
+/* ════════════════════════════════════════════
+   INTERSECTION BOX
+════════════════════════════════════════════ */
+.intersection {
+  position: relative;
+  width: 520px;
+  height: 520px;
+  flex-shrink: 0;
+}
+
+/* ─── Roads ─── */
+.road {
+  position: absolute;
+  background: var(--road-asphalt);
+  border: 1px solid var(--road-line);
+}
+
+/* Horizontal road: full width, centred vertically */
+.road-horizontal {
+  left: 0; right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 140px;
+}
+
+/* Vertical road: full height, centred horizontally */
+.road-vertical {
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+}
+
+/* Centre box (slightly lighter to mark intersection) */
+.road-center {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--road-center);
+  border: 1px solid var(--road-line);
+  z-index: 1;
+}
+
+/* ─── Lane dashes ─── */
+.lane-dash {
+  position: absolute;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-muted) 0px, var(--text-muted) 18px,
+    transparent 18px, transparent 36px
+  );
+  z-index: 2;
+}
+
+/* Horizontal centre dash */
+.dash-h {
+  left: 0; right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2px;
+}
+
+/* Vertical centre dash (rotate the gradient) */
+.dash-v {
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--text-muted) 0px, var(--text-muted) 18px,
+    transparent 18px, transparent 36px
+  );
+}
+
+/* ─── Stop lines ─── */
+.stop-line {
+  position: absolute;
+  background: #fff;
+  opacity: 0.35;
+  z-index: 3;
+}
+
+/* North stop line — bottom of north lane, above centre */
+.stop-north { width: 60px; height: 3px; left: 50%; transform: translateX(-50%); top: calc(50% - 70px - 3px); }
+/* South stop line */
+.stop-south { width: 60px; height: 3px; left: calc(50% + 1px); top: calc(50% + 70px); }
+/* East stop line */
+.stop-east  { width: 3px; height: 60px; top: 50%; transform: translateY(-50%); left: calc(50% + 70px); }
+/* West stop line */
+.stop-west  { width: 3px; height: 60px; top: calc(50% + 1px); left: calc(50% - 70px - 3px); }
+
+/* ════════════════════════════════════════════
+   TRAFFIC LIGHTS
+════════════════════════════════════════════ */
+.traffic-light {
+  position: absolute;
+  z-index: 20;
+}
+
+/* Housing box */
+.tl-housing {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 5px;
+  background: #0a0e18;
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  align-items: center;
+}
+
+/* Bulb circles */
+.bulb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.bulb.red    { background: var(--red-off); }
+.bulb.yellow { background: var(--yellow-off); }
+.bulb.green  { background: var(--green-off); }
+
+/* Active (lit) states */
+.bulb.red.active    { background: var(--red-on);    box-shadow: 0 0 10px var(--red-on),    0 0 20px var(--red-on); }
+.bulb.yellow.active { background: var(--yellow-on); box-shadow: 0 0 10px var(--yellow-on), 0 0 20px var(--yellow-on); }
+.bulb.green.active  { background: var(--green-on);  box-shadow: 0 0 10px var(--green-on),  0 0 20px var(--green-on); }
+
+/* Light positions relative to intersection box */
+.tl-north { top: calc(50% - 95px); left: calc(50% + 75px); }
+.tl-south { bottom: calc(50% - 95px); left: calc(50% - 106px); }
+.tl-east  { top: calc(50% + 74px); left: calc(50% + 75px); }
+.tl-west  { top: calc(50% - 95px); left: calc(50% - 106px); }
+
+/* ════════════════════════════════════════════
+   CAR LANES
+════════════════════════════════════════════ */
+.car-lane {
+  position: absolute;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* North lane: column of cars going southward (towards centre) */
+.lane-north {
+  width: 60px;
+  height: calc(50% - 70px);
+  top: 0;
+  left: calc(50% - 60px); /* right side of northbound lane */
+}
+
+/* South lane: cars going northward */
+.lane-south {
+  width: 60px;
+  height: calc(50% - 70px);
+  bottom: 0;
+  left: calc(50% + 1px);
+}
+
+/* East lane: cars going westward */
+.lane-east {
+  height: 60px;
+  width: calc(50% - 70px);
+  right: 0;
+  top: calc(50% + 1px);
+}
+
+/* West lane: cars going eastward */
+.lane-west {
+  height: 60px;
+  width: calc(50% - 70px);
+  left: 0;
+  top: calc(50% - 60px);
+}
+
+/* ════════════════════════════════════════════
+   CARS
+════════════════════════════════════════════ */
+.car {
+  position: absolute;
+  border-radius: 3px;
+  transition: transform 0.35s linear;
+  
+}
+
+/* North/South cars are portrait */
+.lane-north .car,
+.lane-south .car {
+  width: 24px;
+  height: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* East/West cars are landscape */
+.lane-east .car,
+.lane-west .car {
+  width: 38px;
+  height: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Car colour variety — JS picks class */
+.car-c1 { background: #2979ff; }
+.car-c2 { background: #00e5ff; }
+.car-c3 { background: #7c4dff; }
+.car-c4 { background: #ff6d00; }
+.car-c5 { background: #f50057; }
+
+/* Moving car gets a subtle shadow */
+.car.moving { box-shadow: 0 0 8px rgba(0,0,0,0.6); }
+
+/* ════════════════════════════════════════════
+   SIDE PANEL
+════════════════════════════════════════════ */
+.panel {
+  width: 300px;
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  padding: 16px 14px;
+  scrollbar-width: none;
+}
+.panel::-webkit-scrollbar { display: none; }
+
+/* ─── Cards ─── */
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.card-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.section-sep {
+  margin: 4px 0 8px;
+}
+
+/* Active signal card */
+.active-dir {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--accent-green);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  margin-bottom: 10px;
+  min-height: 36px;
+}
+
+.timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.timer-label { color: var(--text-secondary); font-size: 11px; }
+.timer-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-amber);
+  min-width: 40px;
+  text-align: right;
+}
+
+.timer-track {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-amber), var(--accent-green));
+  border-radius: 2px;
+  width: 100%;
+  transition: width 1s linear;
+}
+
+/* Decision log */
+.decision-card { margin-bottom: 12px; }
+
+.decision-text {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  min-height: 40px;
+}
+
+.decision-text strong {
+  color: var(--accent-cyan);
+}
+
+/* ─── Direction cards 2×2 grid ─── */
+.dir-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dir-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.25s, background 0.25s;
+}
+
+.dir-card.active {
+  border-color: var(--accent-green);
+  background: #001a0e;
+}
+
+.dir-arrow {
+  font-size: 16px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+
+.dir-card.active .dir-arrow { color: var(--accent-green); }
+
+.dir-info { flex: 1; min-width: 0; }
+
+.dir-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.dir-count-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dir-bar {
+  height: 100%;
+  background: var(--accent-blue);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+.dir-card.active .dir-bar { background: var(--accent-green); }
+
+.dir-count {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 26px;
+  text-align: right;
+}
+
+.dir-card.active .dir-count { color: var(--accent-green); }
+
+/* ─── Stats row ─── */
+.stats-row {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.stat-box {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+/* ════════════════════════════════════════════
+   YELLOW PHASE — flash direction labels
+════════════════════════════════════════════ */
+@keyframes yellowFlash {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+.yellow-flash { animation: yellowFlash 0.5s ease-in-out 3; }

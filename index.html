@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Traffic Signal Controller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER BAR
+  ════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-dot"></div>
+      <span>AI Traffic Control System</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="algo-badge">Greedy + Hill Climbing</span>
+      <div class="sim-status">
+        <div class="pulse-dot"></div>
+        LIVE
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN LAYOUT: intersection + side panel
+  ════════════════════════════════════════════ -->
+  <div class="app-layout">
+
+    <!-- ─── INTERSECTION AREA ─── -->
+    <div class="intersection-wrapper">
+
+      <!-- Direction labels -->
+      <div class="dir-label lbl-north">NORTH</div>
+      <div class="dir-label lbl-south">SOUTH</div>
+      <div class="dir-label lbl-east">EAST</div>
+      <div class="dir-label lbl-west">WEST</div>
+
+      <!-- The actual intersection canvas -->
+      <div class="intersection" id="intersection">
+
+        <!-- Roads -->
+        <div class="road road-horizontal"></div>
+        <div class="road road-vertical"></div>
+        <div class="road-center"></div>
+
+        <!-- Lane divider dashes -->
+        <div class="lane-dash dash-h"></div>
+        <div class="lane-dash dash-v"></div>
+
+        <!-- Stop lines -->
+        <div class="stop-line stop-north"></div>
+        <div class="stop-line stop-south"></div>
+        <div class="stop-line stop-east"></div>
+        <div class="stop-line stop-west"></div>
+
+        <!-- Traffic lights: one pole per direction -->
+        <div class="traffic-light tl-north" id="tl-north">
+          <div class="tl-housing">
+            <div class="bulb red"    id="tl-north-red"></div>
+            <div class="bulb yellow" id="tl-north-yellow"></div>
+            <div class="bulb green"  id="tl-north-green"></div>
+          </div>
+        </div>
+
+        <div class="traffic-light tl-south" id="tl-south">
+          <div class="tl-housing">
+            <div class="bulb red"    id="tl-south-red"></div>
+            <div class="bulb yellow" id="tl-south-yellow"></div>
+            <div class="bulb green"  id="tl-south-green"></div>
+          </div>
+        </div>
+
+        <div class="traffic-light tl-east" id="tl-east">
+          <div class="tl-housing">
+            <div class="bulb red"    id="tl-east-red"></div>
+            <div class="bulb yellow" id="tl-east-yellow"></div>
+            <div class="bulb green"  id="tl-east-green"></div>
+          </div>
+        </div>
+
+        <div class="traffic-light tl-west" id="tl-west">
+          <div class="tl-housing">
+            <div class="bulb red"    id="tl-west-red"></div>
+            <div class="bulb yellow" id="tl-west-yellow"></div>
+            <div class="bulb green"  id="tl-west-green"></div>
+          </div>
+        </div>
+
+        <!-- Car lanes — JS spawns car divs inside these -->
+        <div class="car-lane lane-north" id="lane-north"></div>
+        <div class="car-lane lane-south" id="lane-south"></div>
+        <div class="car-lane lane-east"  id="lane-east"></div>
+        <div class="car-lane lane-west"  id="lane-west"></div>
+
+      </div><!-- /intersection -->
+    </div><!-- /intersection-wrapper -->
+
+
+    <!-- ─── CONTROL PANEL ─── -->
+    <aside class="panel">
+
+      <!-- Active signal card -->
+      <div class="panel-card active-signal-card">
+        <div class="card-eyebrow">Active Green Signal</div>
+        <div class="active-dir" id="active-dir">—</div>
+        <div class="timer-row">
+          <span class="timer-label">Time remaining</span>
+          <span class="timer-value" id="timer-val">—</span>
+        </div>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </div>
+
+      <!-- AI Decision log -->
+      <div class="panel-card decision-card">
+        <div class="card-eyebrow">AI Decision Log</div>
+        <div class="decision-text" id="decision-log">Initialising system...</div>
+      </div>
+
+      <!-- Car counts heading -->
+      <div class="card-eyebrow section-sep">Cars Waiting Per Lane</div>
+
+      <!-- 4 direction cards in a 2x2 grid -->
+      <div class="dir-grid">
+
+        <div class="dir-card" id="dcard-north">
+          <div class="dir-arrow">↑</div>
+          <div class="dir-info">
+            <div class="dir-title">North</div>
+            <div class="dir-count-bar">
+              <div class="dir-bar" id="bar-north"></div>
+            </div>
+          </div>
+          <div class="dir-count" id="count-north">0</div>
+        </div>
+
+        <div class="dir-card" id="dcard-south">
+          <div class="dir-arrow">↓</div>
+          <div class="dir-info">
+            <div class="dir-title">South</div>
+            <div class="dir-count-bar">
+              <div class="dir-bar" id="bar-south"></div>
+            </div>
+          </div>
+          <div class="dir-count" id="count-south">0</div>
+        </div>
+
+        <div class="dir-card" id="dcard-east">
+          <div class="dir-arrow">→</div>
+          <div class="dir-info">
+            <div class="dir-title">East</div>
+            <div class="dir-count-bar">
+              <div class="dir-bar" id="bar-east"></div>
+            </div>
+          </div>
+          <div class="dir-count" id="count-east">0</div>
+        </div>
+
+        <div class="dir-card" id="dcard-west">
+          <div class="dir-arrow">←</div>
+          <div class="dir-info">
+            <div class="dir-title">West</div>
+            <div class="dir-count-bar">
+              <div class="dir-bar" id="bar-west"></div>
+            </div>
+          </div>
+          <div class="dir-count" id="count-west">0</div>
+        </div>
+
+      </div><!-- /dir-grid -->
+
+      <!-- Global stats row -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-cleared">0</div>
+          <div class="stat-label">Cleared</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-cycles">0</div>
+          <div class="stat-label">Cycles</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-extended">0</div>
+          <div class="stat-label">Extensions</div>
+        </div>
+      </div>
+
+    </aside><!-- /panel -->
+  </div><!-- /app-layout -->
+
+  <script src="script.js"></script>
+</body>
+</html>
